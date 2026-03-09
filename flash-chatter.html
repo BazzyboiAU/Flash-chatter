@@ -1,0 +1,76 @@
+    <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Flash Chatter</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://digitalliteracy.cc.au.dk/flash-chatter/socket.io/socket.io.js"></script>
+    <script src="https://digitalliteracy.cc.au.dk/flash-chatter/javascripts/client-api.js"></script>
+</head>
+
+<body>
+<!--HTML OPG 1 -->
+<div id="BeskederFraAndre">
+    <p>Her ses beskeder:</p>
+    <ul id="andresbeskder">
+    </ul>
+</div>
+<!--HTML OPG 2 -->
+<div class="typebox">
+    <p>
+        send en besked:
+    </p>
+    <input type="text" id="message-input">
+    <button id="send-message">SEND</button>
+</div>
+
+<!--HTML OPG 3 -->
+<div class="online">
+    <p>
+        online brugere:
+    </p>
+    <ul id="onlinebrugere">
+    </ul>
+</div>
+<!--HTML OPG 4 -->
+<script type="text/javascript">
+(async function() {
+    let flashChatter = await apiSimpleSignup();
+//OPG1
+    flashChatter.onPostReceived((post) => {
+        let beskedcenter = document.getElementById("andresbeskder");//gemmer id'et i variablen
+        let listepunkt = document.createElement("li")//laver en ny liste
+        let nyeBeskder = document.createTextNode("Username: " + post.username + " " + "Skriver: " + post.message);//laver en tekstknude bestående af objekter og strenge
+        listepunkt.appendChild(nyeBeskder);//appender tekstknuden til listen
+        beskedcenter.appendChild(listepunkt);//appender listen til diven
+    });
+//OPG2
+    let sendKnap = document.getElementById("send-message");//gemmer id'et i variablen
+    sendKnap.addEventListener("click", function(){//laver en event lister som sender en besked i et tekstfelt når man klikker
+        let tekst = document.getElementById("message-input").value
+        let nyPost = {message: tekst}
+        flashChatter.post(nyPost)
+    });
+//OPG3
+    flashChatter.usernames((post) => {
+        for(let i = 0; i < post.data.length; i++) {//Laver en forløkke
+            let onlineListe = document.getElementById("onlinebrugere");// gemmer id'et i en variable
+            let nyOnline = document.createElement("li");//laver en ny liste
+            nyOnline.appendChild(document.createTextNode("navn: " + post.data[i] + " " + "status: " + post.status));//appender og laver en tekstknude med nuværende persons navn og deres status
+            onlineListe.appendChild(nyOnline);//appender til diven
+        }
+    })
+//OPG4
+    flashChatter.onPostExpired(function(evt){
+        let post = document.getElementById(andresbeskder)
+        post.children[0].remove()//Tager fat i id'et andrebeskder som er vores liste af beskeder, derefter slettes den første sende besked i listen
+    });
+
+})();
+</script>
+
+
+</body>
+
+</html>
